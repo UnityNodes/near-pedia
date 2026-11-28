@@ -71,6 +71,7 @@ const NOT_A_SOURCE: Record<string, string> = {
   validator_stakes: 'per-validator stake inside each protocol snapshot',
   validator_votes: 'per-validator version vote inside each protocol snapshot',
   hos_stats: 'House of Stake totals per reading (time series, served by /governance)',
+  db_anchors: 'one row a day: the hash of this database and the NEAR transaction that records it, a proof about the sources above rather than a source (served by /api/v1/anchors)',
 
   // Built from the sources above, so counting them would count the same evidence twice.
   deprecations: 'built by build-deprecations from repositories, packages, releases and docs; published on /deprecations with its own count',
