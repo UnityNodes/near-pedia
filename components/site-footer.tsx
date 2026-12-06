@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useApp } from '@/components/app-context';
+import { OrvithMark } from '@/components/orvith-mark';
 import { SITE } from '@/lib/site.config';
 
 const COLUMNS: { title: string; links: { href: string; label: string; external?: boolean }[] }[] = [
@@ -64,6 +65,13 @@ export function SiteFooter() {
               X
             </a>
           </div>
+          <p className="footer-credit">
+            <span className="footer-credit-text">Built by</span>
+            <a href="https://orvith.com.ua/" target="_blank" rel="noopener noreferrer" className="footer-credit-link">
+              <OrvithMark />
+              Orvith
+            </a>
+          </p>
         </div>
 
         <nav className="footer-cols" aria-label="Footer navigation">
