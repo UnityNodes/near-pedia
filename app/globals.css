@@ -1130,6 +1130,14 @@ main p a, main li a { overflow-wrap: anywhere; }
 .footer-logo-dark { display: none; }
 [data-theme="dark"] .footer-logo-light { display: none; }
 [data-theme="dark"] .footer-logo-dark { display: block; }
+.footer-credit { margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.5; color: var(--fg-mute); }
+.footer-credit-link { display: inline-flex; align-items: center; gap: 7px; color: var(--fg-soft); transition: color 0.15s; }
+.footer-credit-link:hover { color: var(--accent-text); }
+.footer-credit .orvith-mark { display: block; width: 32px; height: 24px; flex: none; }
+.footer-credit .orvith-mark-dark { display: none; flex: none; }
+.footer-credit .orvith-mark-light { display: block; }
+[data-theme="dark"] .footer-credit .orvith-mark-dark { display: flex; }
+[data-theme="dark"] .footer-credit .orvith-mark-light { display: none; }
 
 .footer-cols { display: flex; gap: 48px; font-size: 14px; flex-wrap: wrap; }
 .footer-col { display: flex; flex-direction: column; gap: 9px; }
@@ -1435,6 +1443,7 @@ mark.search-hl {
   .footer-word { display: inline-block; padding: 6px 0; }
   .footer-x { padding: 8px 14px; }
   .footer-pub { display: inline-block; padding: 8px 0; }
+  .footer-credit-link { padding: 8px 0; }
   .footer-col ul { gap: 0; }
   .footer-col a { display: block; padding: 10px 0; }
   .result-card { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; }
