@@ -45,6 +45,7 @@
 
 import { getDb } from '../lib/db';
 import { logRun } from '../lib/sync-log';
+import { isCallerMistake } from '../lib/failure-events';
 import { repoPath } from '../lib/repo-root';
 import {
   IMPOSSIBLE_A, IMPOSSIBLE_B, learnRefusal, looksLikeRefusal, startScratchMcp, tokens,
@@ -230,7 +231,7 @@ async function main(): Promise<void> {
           const v = sample.get(`${c.table}.${c.column}`) as string;
           if (numeric && !/^\d+$/.test(v)) continue;
           const answer = await mcp.callTool(tool, send(v));
-          if (answer.startsWith(' rpc-error:')) continue;
+          if (answer.startsWith(' rpc-error:') || isCallerMistake(answer)) continue;
           if (!looksLikeRefusal(answer, refusal)) accepted.push(c);
         }
         examined++;
