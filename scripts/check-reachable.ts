@@ -157,6 +157,16 @@ async function main(): Promise<void> {
   const coveredElsewhere: string[] = [];
   assertCoveredElsewhere(problems);
   const mcp = await startScratchMcp({ label: 'check-reachable' });
+  const timedOut = new Set<string>();
+  const call = async (tool: string, args: Record<string, unknown>): Promise<string> => {
+    try {
+      return await mcp.callTool(tool, args);
+    } catch (err) {
+      if ((err as Error).name !== 'TimeoutError') throw err;
+      timedOut.add(tool);
+      return ' rpc-error: timed out';
+    }
+  };
   let examined = 0;
 
   try {
@@ -184,7 +194,7 @@ async function main(): Promise<void> {
     const producerOutput = new Map<string, string>();
     for (const [name, s] of tools) {
       if (s.required.length) continue;
-      producerOutput.set(name, await mcp.callTool(name, {}));
+      producerOutput.set(name, await call(name, {}));
     }
 
     const producedIn = (c: Column): string | null => {
@@ -211,8 +221,13 @@ async function main(): Promise<void> {
 
         const valueA = numeric ? absentA : IMPOSSIBLE_A;
         const valueB = numeric ? absentB : IMPOSSIBLE_B;
-        const answerA = await mcp.callTool(tool, { [param]: valueA });
-        const answerB = await mcp.callTool(tool, { [param]: valueB });
+        const answerA = await call(tool, { [param]: valueA });
+        const answerB = await call(tool, { [param]: valueB });
+        if (answerA.startsWith(' rpc-error:') || answerB.startsWith(' rpc-error:')) {
+          notes.push(`${tool}.${param}: the negative-control call did not answer, so its refusal could not be learned`);
+          examined++;
+          continue;
+        }
         const refusal = learnRefusal(answerA, answerB);
         if (refusal.exact === null && !refusal.prefix && !refusal.suffix) {
           notes.push(`${tool}.${param}: two impossible values produced answers with nothing in common, so acceptance cannot be read`);
@@ -230,7 +245,7 @@ async function main(): Promise<void> {
         for (const c of probed) {
           const v = sample.get(`${c.table}.${c.column}`) as string;
           if (numeric && !/^\d+$/.test(v)) continue;
-          const answer = await mcp.callTool(tool, send(v));
+          const answer = await call(tool, send(v));
           if (answer.startsWith(' rpc-error:') || isCallerMistake(answer)) continue;
           if (!looksLikeRefusal(answer, refusal)) accepted.push(c);
         }
@@ -261,14 +276,18 @@ async function main(): Promise<void> {
       }
     }
 
+    const slow = [...timedOut].map(t => `${t}: a call ran past the probe's deadline and was skipped; slowness is check-latency's finding, not this one's`);
     console.log(
       `[check-reachable] ${examined} required parameter(s) against ${usable.length} identifier column(s): `
       + `${examined - freeText.length - notes.length - coveredElsewhere.length} identifier(s) checked for reachability, `
       + `${freeText.length} too loose to be one, ${coveredElsewhere.length} answered by check-handoffs, `
-      + `${notes.length} unclassified; ${problems.length} unreachable`,
+      + `${notes.length} unclassified; ${problems.length} unreachable`
+      + (slow.length ? `; ${slow.length} tool(s) too slow to probe` : ''),
     );
     for (const p of problems) console.error(`  UNREACHABLE   ${p}`);
     for (const n of notes) console.error(`  UNCLASSIFIED  ${n}`);
+    for (const n of slow) console.error(`  TOO SLOW      ${n}`);
+    notes.push(...slow);
     for (const c of coveredElsewhere) console.log(`  VIA HANDOFFS  ${c}`);
     if (VERBOSE && freeText.length) console.log(`  free text, not asked: ${freeText.join(', ')}`);
   } finally {
