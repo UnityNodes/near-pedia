@@ -21,12 +21,12 @@ config({ path: '.env.local' });
 import fs from 'node:fs';
 import path from 'node:path';
 import Database from 'better-sqlite3';
-import { Account, JsonRpcProvider, KeyPairSigner } from 'near-api-js';
+import { Account, KeyPairSigner } from 'near-api-js';
 import { getDb } from '../lib/db';
 import { guardSync, logRun } from '../lib/sync-log';
 import { isEntrypoint } from '../lib/is-entrypoint';
 import { hashDatabase, type DbHash } from '../lib/db-hash';
-import { anchorConfig, chainRecord, type AnchorConfig, type ChainRecord } from '../lib/anchor-chain';
+import { anchorConfig, anchorProvider, chainRecord, type AnchorConfig, type ChainRecord } from '../lib/anchor-chain';
 import { repoPath } from '../lib/repo-root';
 
 const SNAPSHOT_DAYS = 14;
@@ -53,7 +53,7 @@ const publicError = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const RECORD_GAS = BigInt('30000000000000');
 
 export async function recordOnChain(cfg: AnchorConfig, date: string, h: DbHash): Promise<{ tx_hash: string; record: ChainRecord }> {
-  const account = new Account(cfg.account, new JsonRpcProvider({ url: cfg.rpc }), KeyPairSigner.fromSecretKey(cfg.privateKey as `ed25519:${string}`));
+  const account = new Account(cfg.account, anchorProvider(cfg.rpcs), KeyPairSigner.fromSecretKey(cfg.privateKey as `ed25519:${string}`));
   const out = await account.callFunctionRaw({
     contractId: cfg.contract,
     methodName: 'record',
@@ -101,7 +101,7 @@ async function anchor(dryRun: boolean): Promise<number> {
     return h.rows;
   }
   try {
-    const onChain = await chainRecord(cfg.rpc, cfg.contract, date);
+    const onChain = await chainRecord(cfg.rpcs, cfg.contract, date);
     if (onChain) {
       // A run that recorded and then died before saving: the chain is the
       // truth, and a different hash for today cannot be written over it.
@@ -129,7 +129,7 @@ async function verify(file: string, date: string | undefined): Promise<void> {
     console.log('[anchor-db] NEARPEDIA_ANCHOR_* not set: nothing on chain to compare with');
     return;
   }
-  const r = await chainRecord(cfg.rpc, cfg.contract, d);
+  const r = await chainRecord(cfg.rpcs, cfg.contract, d);
   if (!r) throw new Error(`${cfg.contract} on ${cfg.network} has no record for ${d}`);
   if (r.hash !== h.hash) throw new Error(`MISMATCH: ${cfg.contract} recorded ${r.hash} for ${d} at block ${r.block_height}`);
   console.log(`[anchor-db] MATCH: ${cfg.contract} recorded this hash for ${d} at block ${r.block_height}`);
