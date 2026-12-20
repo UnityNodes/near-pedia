@@ -2457,10 +2457,10 @@ app.get('/api/v1/anchors/:date', async (req, res) => {
     const a = getAnchor(getDb(), req.params.date);
     if (!a) return res.status(404).json({ error: 'not found', date: req.params.date });
     // ?verify=true reads the record back from the chain instead of trusting this table.
-    const rpc = rpcOf(a.network);
-    if (req.query.verify !== 'true' || !a.contract || !rpc) return res.json(a);
+    const rpcs = rpcOf(a.network);
+    if (req.query.verify !== 'true' || !a.contract || !rpcs) return res.json(a);
     try {
-      const onChain = await chainRecord(rpc, a.contract, a.date);
+      const onChain = await chainRecord(rpcs, a.contract, a.date);
       res.json({ ...a, chain: onChain ? { hash: onChain.hash, block_height: onChain.block_height, matches: onChain.hash === a.hash } : { hash: null, matches: false } });
     } catch {
       res.json({ ...a, chain: { error: 'the chain could not be read just now' } });
