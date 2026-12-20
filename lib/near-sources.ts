@@ -62,10 +62,12 @@ export const CRATES = [
 /**
  * Public RPC endpoints per network, tried in order. FastNEAR first: the
  * NEAR-run endpoints are listed as "severely rate limited" on docs.near.org's
- * RPC providers page (2026-11-01).
+ * RPC providers page (2026-11-01). rpc.mainnet.near.org answers with the
+ * same node as FastNEAR and shares its rate limit (both answered 429 on
+ * 2026-12-20), so dRPC is the one fallback on other infrastructure.
  */
 export const RPC_ENDPOINTS = {
-  mainnet: ['https://free.rpc.fastnear.com', 'https://rpc.mainnet.near.org'],
+  mainnet: ['https://free.rpc.fastnear.com', 'https://rpc.mainnet.near.org', 'https://near.drpc.org'],
   testnet: ['https://test.rpc.fastnear.com', 'https://rpc.testnet.near.org'],
 } as const;
 
