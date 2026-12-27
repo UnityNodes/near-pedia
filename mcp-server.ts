@@ -1316,7 +1316,7 @@ server.tool('get_sdk_changelog',
 server.tool('find_known_issues',
   'Surface known UNRESOLVED problems matching a free-text description: forum threads with zero replies but high views, plus open GitHub issues. Answers "is anyone else hitting this?". NEAR-specific. Does NOT return fixes, solutions, config, or how-to steps, and returns nothing when no open issue matches; for "how do I fix / configure / why does X happen" use semantic_search (then get_doc) instead.',
   {
-    description: z.string().min(8).describe("What you're seeing, in short prose. For an error message, explain_error answers with its cause and fix."),
+    description: z.string().min(3).describe("What you're seeing, in short prose. For an error message, explain_error answers with its cause and fix."),
     limit: z.number().int().min(1).max(15).optional().default(5).describe('Max rows per source (default 5).'),
   },
   async ({ description, limit }) => {
